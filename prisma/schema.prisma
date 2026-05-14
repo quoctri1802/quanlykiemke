@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TECHNICIAN
+  NURSE
+  MANAGER
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  fullName  String
+  role      Role     @default(NURSE)
+  dept      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Asset {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String
+  category        String
+  dept            String
+  status          String   @default("Hoạt động")
+  specs           String?  @db.Text
+  icon            String?  @default("Activity")
+  iconColor       String?  @default("#3b82f6")
+  lastMaintained  DateTime?
+  nextMaintenance DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  tickets         Ticket[]
+}
+
+model Ticket {
+  id          String   @id @default(cuid())
+  assetId     String
+  asset       Asset    @relation(fields: [assetId], references: [id])
+  issue       String   @db.Text
+  severity    String   @default("Trung bình")
+  status      String   @default("Chờ duyệt")
+  technician  String?
+  openedAt    DateTime @default(now())
+  closedAt    DateTime?
+}
+
+model Consumable {
+  id        String   @id @default(cuid())
+  name      String
+  category  String
+  stock     Int      @default(0)
+  minStock  Int      @default(10)
+  unit      String   @default("Cái")
+  price     Float?
+  lastUpdate DateTime @default(now())
+}
